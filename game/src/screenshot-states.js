@@ -46,7 +46,7 @@ function buildShotDayGather() {
 /** Shot 2 — ADEGAN KEPUTUSAN: malam, kayu x3 — FEED FIRE atau FIX FENCE. */
 function buildShotNightDecision() {
   const S = shotBase(true, 2, 23 * 60 + 40);
-  S.mara.x = 640; S.mara.y = 520; S.mara.facing = 1; S.mara.pose = 'idle';
+  S.mara.x = 600; S.mara.y = 520; S.mara.facing = 1; S.mara.pose = 'idle';
   S.mara.health = 62; S.mara.hunger = 41;
   S.inv = { wood: 3, berries: 1, stone: 1, fence: 0, axe: 1, pelt: 1 };
   S.fireFuel = 18; // FUEL LOW
@@ -54,11 +54,17 @@ function buildShotNightDecision() {
   S.prompt = 'Three logs left. Feed the fire, or fix the fence.';
   // Satu tiang pagar miring/retak (meter kedua = visual, bukan angka).
   S.fence[1].broken = true; S.fence[1].hp = 0;
-  // Serigala 1 menyerang pagar yang rusak; serigala 2 MENUNGGU di tepi cahaya.
+  // Serigala 1 menyerang; serigala 2 MENUNGGU di tepi cahaya.
+  // L4-putaran-perbaikan (P1-1): kedua serigala DIGESER MENJAUH dari garis
+  // pagar — sebelumnya kaki menyatu dengan tiang pagar (tiang mengisi celah
+  // antar-kaki sehingga badan terbaca sebagai cakram). Kini kaki berdiri di
+  // atas tanah gelap terbuka: celah antar-kaki kosong, tiang hanya tampak
+  // di atas punggung (tertutup badan). Mara digeser 640->600 supaya w1
+  // tidak menutupi hero.
   const w1 = spawnGreyWatcher(0, 0, 'attack');
-  w1.x = S.fence[1].x - 30; w1.y = S.fence[1].y + 46; w1.state = 'attack'; w1.targetFence = 1;
+  w1.x = 760; w1.y = 520; w1.state = 'attack'; w1.targetFence = 1;
   const w2 = spawnGreyWatcher(0, 0, 'wait');
-  w2.x = 960; w2.y = 460; w2.state = 'wait';
+  w2.x = 910; w2.y = 530; w2.state = 'wait';
   S.wolves = [w1, w2];
   return S;
 }
@@ -84,31 +90,40 @@ function buildShotCraftBuild() {
 /** Shot 4 — COMBAT: malam, pukulan + "-12" + partikel + serigala WAITING. */
 function buildShotFightThreat() {
   const S = shotBase(true, 3, 1 * 60 + 10);
+  // L4-putaran-perbaikan (P1-1): w1 (yang dipukul) KELUAR dari wash glow
+  // api — sebelumnya di (830,510), badan + kepala larut dalam pool/halo
+  // api sehingga tidak terlokalisasi. Kini di (900,470): pusat badan di
+  // luar halo api (jarak >97 px dari pusat nyala) dan di luar pool cahaya,
+  // kaki di tanah gelap. Mara digeser 680->750 supaya kepala kapak tetap
+  // menempel di rahang serigala (geometri ayun: kepala kapak di
+  // Mara.x+70, Mara.y-137). w2 digeser dari garis pagar (tiang pagar
+  // mengisi celah antar-kaki) ke tanah terbuka; kedua serigala terpisah
+  // vertikal (badan w1 y 311-365, badan w2 y 381-435).
   // Mara digambar SETELAH serigala yang dipukul (y Mara > y serigala)
   // supaya kepala kapak terlihat DI ATAS kepala serigala (P2-3).
-  S.mara.x = 680; S.mara.y = 515; S.mara.facing = 1; S.mara.pose = 'swing';
+  S.mara.x = 750; S.mara.y = 475; S.mara.facing = 1; S.mara.pose = 'swing';
   S.mara.health = 48; S.mara.hunger = 35;
   S.inv = { wood: 2, berries: 0, stone: 0, fence: 0, axe: 2, pelt: 2 };
   S.fireFuel = 30;
   S.fence[1].broken = true; S.fence[1].hp = 0;
   // Serigala 1 kena pukul (kepala di bawah kapak Mara), serigala 2 menunggu.
   const w1 = spawnGreyWatcher(0, 0, 'attack');
-  w1.x = 830; w1.y = 510; w1.state = 'lunge'; w1.hp = 18;
+  w1.x = 900; w1.y = 470; w1.state = 'lunge'; w1.hp = 18;
   const w2 = spawnGreyWatcher(0, 0, 'wait');
-  w2.x = 630; w2.y = 400; w2.state = 'wait';
+  w2.x = 920; w2.y = 540; w2.state = 'wait';
   S.wolves = [w1, w2];
   // Dampak pukulan: angka damage DI ATAS titik pukul (tidak menutupi kepala
   // serigala) + partikel di titik pukul.
-  S.floaters = [{ x: 735, y: 295, text: '-12', color: '#FFFFFF', life: 1.1, maxLife: 1.1 }];
+  S.floaters = [{ x: 820, y: 270, text: '-12', color: '#FFFFFF', life: 1.1, maxLife: 1.1 }];
   S.particles = [];
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2;
-    S.particles.push({ x: 758, y: 352, vx: Math.cos(a) * 70, vy: Math.sin(a) * 70 - 20, life: 0.8, maxLife: 0.8, color: i % 3 ? '#F5D67A' : '#FFFFFF', size: 3 + (i % 3) });
+    S.particles.push({ x: 820, y: 320, vx: Math.cos(a) * 70, vy: Math.sin(a) * 70 - 20, life: 0.8, maxLife: 0.8, color: i % 3 ? '#F5D67A' : '#FFFFFF', size: 3 + (i % 3) });
   }
-  // Garis gerak terpental di kanan serigala yang dipukul (menempel di
-  // ekor serigala, bukan melayang di atas semak).
+  // Garis gerak terpental di kanan-belakang serigala yang dipukul (di atas
+  // punggung w1, tidak menimpa w2 di bawahnya).
   S.impactLines = [
-    [918, 392, 962, 384], [922, 420, 968, 414], [918, 446, 958, 452],
+    [1005, 300, 1050, 292], [1010, 325, 1055, 318], [1005, 348, 1045, 353],
   ];
   return S;
 }

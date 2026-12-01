@@ -100,7 +100,13 @@ function maraSwing(S) {
     wolf.x += (wolf.x - S.mara.x) * 0.35;
     wolf.y += (wolf.y - S.mara.y) * 0.35;
     wolf.state = 'approach';
-    spawnFloatingText(S, wolf.x, wolf.y - 190, `-${dmg}`, '#FFFFFF');
+    // L4-putaran-perbaikan (BUG-06): floater damage digeser +40 px ke kanan
+    // DAN diturunkan ke wolf.y-160 — sebelumnya di (wolf.x, wolf.y-190)
+    // naik 46 px selama hidupnya sampai wolf.y-236, menimpa kotak tag
+    // "WAITING" (wolf.y-245..-221) serigala lain yang berdekatan (bukti
+    // p09-combat.png). Kini titik akhirnya wolf.y-206: 15 px di bawah
+    // dasar kotak tag, dan +40 px menggesernya keluar dari kolom tag.
+    spawnFloatingText(S, wolf.x + 40, wolf.y - 160, `-${dmg}`, '#FFFFFF');
     spawnParticles(S, wolf.x, wolf.y - 120, 10, PALETTE.flameCore);
     playSound('hit');
     if (wolf.hp <= 0) {

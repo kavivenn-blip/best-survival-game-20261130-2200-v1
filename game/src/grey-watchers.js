@@ -34,11 +34,22 @@ function drawGreyWatcher(ctx, x, y, s, facing, pose, state, t, rim) {
   ctx.rotate(tilt);
   ctx.translate(0, -bob);
 
-  // --- Kaki jauh (lebih gelap) — L4: dilebarkan supaya terbaca di malam ---
+  // --- Kaki jauh — L4-putaran-perbaikan (P1-1): kaki jauh DIGESER KE
+  // DALAM (pusat -25/+15, bukan -65/+53) supaya keempat kaki terbaca
+  // sebagai vertikal terpisah. Sebelumnya kaki jauh nyaris berhimpit
+  // dengan kaki dekat sehingga keduanya menyatu jadi 2 pilar tebal
+  // (badan + 2 pilar = terbaca sebagai "meja", bukan hewan berkaki
+  // empat). Posisi -15/+15 dipilih supaya celah antar-kaki tetap ada di
+  // semua pose (lunge menggeser kaki dekat ±10 px; celah terkecil 15 px).
+  // Warna kaki jauh = furLight (sama dengan kaki dekat): furFar yang
+  // gelap (#2E3C58) sama terangnya dengan tanah malam yang tercuci
+  // cahaya api sehingga kaki jauh tidak terbaca di 390px (diukur:
+  // luminansi kaki jauh 71 vs celah 70-94). Tinggi kaki + panjang badan
+  // TIDAK diubah (R10d utuh: badan 190, kaki 105).
   const step = pose === 'walk' ? Math.sin(t * 7) * 14 : pose === 'lunge' ? 26 : 0;
-  ctx.fillStyle = furFar;
-  ctx.fillRect(-L * 0.34 - 7, -legH, 15, legH);
-  ctx.fillRect(L * 0.28 - 7, -legH, 15, legH);
+  ctx.fillStyle = furLight;
+  ctx.fillRect(-L * 0.08 - 7, -legH, 15, legH);
+  ctx.fillRect(L * 0.08 - 7, -legH, 15, legH);
   // --- Ekor menggantung sampai tumit (R10d) ---
   // L4: lebih tebal + warna perut (terang) supaya tidak hilang di gelap (S1);
   // rim jingga di ekor ditambah di blok rim di bawah.
@@ -123,7 +134,11 @@ function drawGreyWatcher(ctx, x, y, s, facing, pose, state, t, rim) {
   ctx.fill();
   ctx.stroke();
   // Telinga segitiga tegak — dua, satu di depan satu di belakang.
-  ctx.fillStyle = fur;
+  // L4-putaran-perbaikan (P1-1): telinga memakai furLight (bukan fur) —
+  // telinga gelap tidak terbaca di 390px melawan latar malam (diukur:
+  // jarak warna telinga-latar hanya 9 pada w1 shot 2). Bentuk/ukuran/
+  // posisi telinga TIDAK diubah.
+  ctx.fillStyle = furLight;
   ctx.beginPath();
   ctx.moveTo(-18, -12);
   ctx.lineTo(-12, -38);
@@ -139,10 +154,13 @@ function drawGreyWatcher(ctx, x, y, s, facing, pose, state, t, rim) {
   ctx.fill();
   ctx.stroke();
   // Mata — merah menyala di malam (bahaya), kuning di siang.
+  // L4-putaran-perbaikan (P1-1): mata 4,5 -> 6 px + glow 9 -> 12 px
+  // supaya titik merah terbaca di 390px (mata 4,5 px = 1,4 px di 390px,
+  // hilang dalam sampling). Bentuk/posisi mata TIDAK diubah.
   ctx.fillStyle = PALETTE.dangerRed;
-  fillEllipse(ctx, 10, -4, 4.5, 4.5);
+  fillEllipse(ctx, 10, -4, 6, 6);
   ctx.fillStyle = hexA(PALETTE.dangerRed, 0.35);
-  fillEllipse(ctx, 10, -4, 9, 9);
+  fillEllipse(ctx, 10, -4, 12, 12);
   ctx.restore();
 
   // --- Kaki dekat — L4: lebih lebar + warna perut (terang) supaya terbaca ---
@@ -176,12 +194,16 @@ function drawGreyWatcher(ctx, x, y, s, facing, pose, state, t, rim) {
 
   // --- Tag WAITING di atas serigala yang menunggu (bukan hanya posisi) ---
   // Duduk tepat di atas telinga (bukan melayang jauh di atasnya).
+  // L4-putaran-perbaikan (P1-1): jarak tag ke puncak badan 78 -> 94 px —
+  // pada staging shot 4 kedua serigala bertumpuk vertikal dan tag w2
+  // (86 px di atas badannya) menempel di punggung w1; dengan 94 px tag
+  // duduk 8 px di atas punggung w1 sehingga asosiasi label-subjek jelas.
   if (state === 'wait') {
     ctx.save();
     ctx.font = 'bold 15px "Atkinson Hyperlegible", sans-serif';
     const label = 'WAITING';
     const w = ctx.measureText(label).width + 18;
-    const tx = x - w / 2, ty = y - (legH + bodyH + 78) * s;
+    const tx = x - w / 2, ty = y - (legH + bodyH + 94) * s;
     ctx.fillStyle = hexA('#101B33', 0.85);
     roundRectPath(ctx, tx, ty, w, 24, 4);
     ctx.fill();
