@@ -13,7 +13,6 @@ function newGameState() {
   const fence = [];
   // Busur pagar: 7 tiang di sisi jauh + sisi api (sudut -170°..-10°).
   for (let i = 0; i < 7; i++) {
-    const a = Math.PI + ((i / 6) * Math.PI - Math.PI); // -PI .. 0 (busur atas)
     const ang = -Math.PI + (i / 6) * Math.PI;
     fence.push({
       angle: ang, hp: 3, broken: false, fresh: false,
@@ -30,7 +29,7 @@ function newGameState() {
     fireFuel: 70,
     clearing, fence,
     wolves: [], floaters: [], particles: [],
-    prompt: '', buttons: null, craftOpen: false, craftFlash: null,
+    prompt: '', buttons: null, craftOpen: false, craftFlash: null, deathCause: null,
     stats: { wood: 0, wolvesDown: 0, nights: 0 },
     dayLabel: 'DAY 1 — 08:00',
   };
@@ -225,6 +224,8 @@ function updateGame(S, dt, keys) {
   M.hunger = Math.max(0, M.hunger - dt * 0.55);
   if (M.hunger <= 0) M.health = Math.max(0, M.health - dt * 2);
   if (M.health <= 0) {
+    // L4: judul layar kalah mengikuti penyebab — kelaparan bukan "api padam".
+    S.deathCause = M.hunger <= 0 ? 'hunger' : 'wolves';
     S.screen = 'lose';
     playSound('lose');
     return;

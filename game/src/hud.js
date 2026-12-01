@@ -78,11 +78,13 @@ function drawDayChip(ctx, S) {
   drawWoodPanel(ctx, x, y2, w, 30);
   ctx.save();
   ctx.font = 'bold 14px ' + BODY_FONT;
-  ctx.fillStyle = S.fireFuel < 25 ? PALETTE.dangerRed : PALETTE.flameCore;
+  // L4: teks peringatan memakai flameCore, bukan dangerRed — merah di atas
+  // panel cokelat kontrasnya ~1,1:1 (hampir tak terbaca); flameCore ~5,8:1.
+  ctx.fillStyle = PALETTE.flameCore;
   ctx.textAlign = 'left';
   ctx.fillText(S.fireFuel < 25 ? 'FUEL LOW' : 'FIRE ' + Math.round(S.fireFuel), x + 14, y2 + 20);
   const broken = S.fence.filter((s) => s.broken).length;
-  ctx.fillStyle = broken > 0 ? PALETTE.dangerRed : PALETTE.sandCream;
+  ctx.fillStyle = broken > 0 ? PALETTE.flameCore : PALETTE.sandCream;
   ctx.textAlign = 'right';
   ctx.fillText(broken > 0 ? `FENCE BROKEN ×${broken}` : `FENCE ${S.fence.length - broken}/${S.fence.length}`, x + w - 14, y2 + 20);
   ctx.restore();
@@ -313,14 +315,16 @@ function drawEndScreen(ctx, S, won) {
   ctx.font = '54px ' + DISPLAY_FONT;
   ctx.lineWidth = 8;
   ctx.strokeStyle = '#101B33';
-  const title = won ? 'SEVEN NIGHTS HELD' : 'THE FIRE WENT OUT';
+  const title = won ? 'SEVEN NIGHTS HELD' : (S.deathCause === 'hunger' ? 'OUT OF FOOD' : 'THE FIRE WENT OUT');
   ctx.strokeText(title, WORLD.w / 2, 300);
   ctx.fillText(title, WORLD.w / 2, 300);
   ctx.font = 'bold 19px ' + BODY_FONT;
   ctx.fillText(
     won
       ? `Mara kept the fire alive through 7 nights. Wood gathered: ${S.stats.wood}. Wolves down: ${S.stats.wolvesDown}.`
-      : `Night ${S.day} took Mara. The Grey Watchers own the clearing now.`,
+      : (S.deathCause === 'hunger'
+        ? `Hunger took Mara on day ${S.day}. The Grey Watchers own the clearing now.`
+        : `Night ${S.day} took Mara. The Grey Watchers own the clearing now.`),
     WORLD.w / 2, 352,
   );
   ctx.font = '20px ' + DISPLAY_FONT;

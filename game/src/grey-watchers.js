@@ -34,14 +34,16 @@ function drawGreyWatcher(ctx, x, y, s, facing, pose, state, t, rim) {
   ctx.rotate(tilt);
   ctx.translate(0, -bob);
 
-  // --- Kaki jauh (lebih gelap) ---
+  // --- Kaki jauh (lebih gelap) — L4: dilebarkan supaya terbaca di malam ---
   const step = pose === 'walk' ? Math.sin(t * 7) * 14 : pose === 'lunge' ? 26 : 0;
   ctx.fillStyle = furFar;
-  ctx.fillRect(-L * 0.34 - 5, -legH, 10, legH);
-  ctx.fillRect(L * 0.28 - 5, -legH, 10, legH);
+  ctx.fillRect(-L * 0.34 - 7, -legH, 15, legH);
+  ctx.fillRect(L * 0.28 - 7, -legH, 15, legH);
   // --- Ekor menggantung sampai tumit (R10d) ---
-  ctx.strokeStyle = fur;
-  ctx.lineWidth = 12 * s;
+  // L4: lebih tebal + warna perut (terang) supaya tidak hilang di gelap (S1);
+  // rim jingga di ekor ditambah di blok rim di bawah.
+  ctx.strokeStyle = furLight;
+  ctx.lineWidth = 15 * s;
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(-L * 0.48, -bodyH * 0.75);
@@ -54,7 +56,14 @@ function drawGreyWatcher(ctx, x, y, s, facing, pose, state, t, rim) {
   ctx.beginPath();
   ctx.ellipse(-L * 0.02, -legH - bodyH * 0.44, L * 0.5, bodyH * 0.44, 0, 0, Math.PI * 2);
   ctx.fill();
+  ctx.lineWidth = 4.5;
   ctx.stroke();
+  // Punggung lebih gelap (pita dorsal) — L4: badan bukan elips polos lagi,
+  // ada pemisah nada punggung/perut supaya terbaca sebagai hewan, bukan balon.
+  ctx.fillStyle = furFar;
+  ctx.beginPath();
+  ctx.ellipse(-L * 0.02, -legH - bodyH * 0.68, L * 0.42, bodyH * 0.16, 0, 0, Math.PI * 2);
+  ctx.fill();
   // Perut lebih terang + punggung lebih gelap (2 nada).
   ctx.fillStyle = furLight;
   ctx.beginPath();
@@ -72,7 +81,16 @@ function drawGreyWatcher(ctx, x, y, s, facing, pose, state, t, rim) {
   // --- Kepala: baji + moncong panjang + telinga segitiga tegak (R4) ---
   // Kepala lebih besar (30x22) dan lebih tinggi (hy -0.95) supaya terpisah
   // dari badan — bukan kelanjutan gelembung badan.
-  const hx = L * 0.44, hy = -legH - bodyH * 0.95 + (pose === 'attack' ? 22 : 0);
+  // L4: baji leher menghubungkan kepala ke badan (kepala tidak lagi
+  // menempel di sudut elips), kepala diperbesar 33x24 supaya terbaca.
+  ctx.fillStyle = fur;
+  ctx.beginPath();
+  ctx.moveTo(L * 0.28, -legH - bodyH * 0.55);
+  ctx.lineTo(L * 0.44, -legH - bodyH * 1.0);
+  ctx.lineTo(L * 0.56, -legH - bodyH * 0.55);
+  ctx.closePath();
+  ctx.fill();
+  const hx = L * 0.44, hy = -legH - bodyH * 0.92 + (pose === 'attack' ? 22 : 0);
   ctx.save();
   ctx.translate(hx, hy);
   // Moncong panjang.
@@ -101,7 +119,7 @@ function drawGreyWatcher(ctx, x, y, s, facing, pose, state, t, rim) {
   // Kepala.
   ctx.fillStyle = fur;
   ctx.beginPath();
-  ctx.ellipse(0, 0, 30, 22, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, 33, 24, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   // Telinga segitiga tegak — dua, satu di depan satu di belakang.
@@ -127,14 +145,14 @@ function drawGreyWatcher(ctx, x, y, s, facing, pose, state, t, rim) {
   fillEllipse(ctx, 10, -4, 9, 9);
   ctx.restore();
 
-  // --- Kaki dekat ---
-  ctx.fillStyle = fur;
-  ctx.fillRect(-L * 0.3 - 5 + step * 0.4, -legH, 11, legH);
-  ctx.fillRect(L * 0.32 - 5 - step * 0.4, -legH, 11, legH);
+  // --- Kaki dekat — L4: lebih lebar + warna perut (terang) supaya terbaca ---
+  ctx.fillStyle = furLight;
+  ctx.fillRect(-L * 0.3 - 8 + step * 0.4, -legH, 16, legH);
+  ctx.fillRect(L * 0.32 - 8 - step * 0.4, -legH, 16, legH);
   // Cakar.
   ctx.fillStyle = dark;
-  ctx.fillRect(-L * 0.3 - 5 + step * 0.4, -6, 12, 6);
-  ctx.fillRect(L * 0.32 - 5 - step * 0.4, -6, 12, 6);
+  ctx.fillRect(-L * 0.3 - 8 + step * 0.4, -6, 17, 6);
+  ctx.fillRect(L * 0.32 - 8 - step * 0.4, -6, 17, 6);
 
   // --- Rim light jingga di sisi menghadap api (P2-3: pemisah visual) ---
   if (rim) {
@@ -145,7 +163,13 @@ function drawGreyWatcher(ctx, x, y, s, facing, pose, state, t, rim) {
     ctx.stroke();
     // Rim di kepala juga — kepala harus terpisah dari kapak saat dipukul.
     ctx.beginPath();
-    ctx.arc(L * 0.44, -legH - bodyH * 0.95, 28, -1.4, 1.4);
+    ctx.arc(L * 0.44, -legH - bodyH * 0.92, 30, -1.4, 1.4);
+    ctx.stroke();
+    // Rim di ekor (S1) — ekor tidak lagi hilang di gelap malam.
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-L * 0.48, -bodyH * 0.75);
+    ctx.quadraticCurveTo(-L * 0.58, -bodyH * 0.2, -L * 0.52, -legH * 0.25);
     ctx.stroke();
   }
   ctx.restore();

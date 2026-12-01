@@ -33,7 +33,7 @@ function onClick(e) {
   const cy = ((e.clientY - rect.top) / rect.height) * WORLD.h;
   if (!S) return;
   if (S.screen === 'title') { S.screen = 'play'; return; }
-  if (S.screen === 'win' || S.screen === 'lose') { S = newGameState(); S.screen = 'play'; return; }
+  if (S.screen === 'win' || S.screen === 'lose') { S = newGameState(); S.screen = 'play'; window.__threeLogsLeft = S; return; }
   if (S.frozen) return;
   // Tombol keputusan (shot 2 / malam di dekat api).
   if (S.buttons) {
